@@ -727,9 +727,11 @@
                     </svg> Training Dataset Base</h3>
                 <div class="training-item"><code>owner_name</code>: "Mera naam Rahul hai" → <strong>Rahul</strong></div>
                 <div class="training-item"><code>mobile_number</code>: "9876543210 is my contact" →
-                    <strong>9876543210</strong></div>
+                    <strong>9876543210</strong>
+                </div>
                 <div class="training-item"><code>email</code>: "My id is support at nic dot in" →
-                    <strong>support@nic.in</strong></div>
+                    <strong>support@nic.in</strong>
+                </div>
                 <div class="training-item"><code>pincode</code>: "Code is 110001" → <strong>110001</strong></div>
             </div>
         </section>
@@ -774,22 +776,54 @@
     <script>
         // --- CONFIG & STATE ---
         const FIELDS = [
-            { id: 'preferred_language', label: 'Language Preference', question: "Aap kaunsi bhasha mein baat karna chahenge?", icon: '🌐' },
-            { id: 'owner_name', label: 'Owner Name', question: "Apna poora naam batayein. (Please say your full name.)", icon: '👤' },
-            { id: 'shop_name', label: 'Shop Name', question: "Aapki dukaan ka naam kya hai?", icon: '🏠' },
-            { id: 'mobile_number', label: 'Mobile Number', question: "Apna 10 digit mobile number bolein.", icon: '📱' },
-            { id: 'email', label: 'Email Address', question: "Apna email address batayein.", icon: '📧' },
-            { id: 'address', label: 'Business Address', question: "Apna pura address batayein — gali, sheher, rajya.", icon: '📍' },
-            { id: 'pincode', label: 'Area Pincode', question: "Apna 6 digit PIN code bolein.", icon: '🔢' }
+            { id: 'preferred_language', label: 'Language Preference', q_en: "Welcome. Which language do you prefer: Hindi, English, or Hinglish?", q_hi: "स्वागत है। आप कौन सी भाषा पसंद करेंगे: हिंदी, अंग्रेजी या हिंग्लिश?", icon: '🌐' },
+            { id: 'owner_name', label: 'Owner Name', q_en: "Please state your full name as per Aadhaar.", q_hi: "कृपया अपना पूरा नाम बताएं जैसा आधार में दर्ज है।", icon: '👤' },
+            { id: 'shop_name', label: 'Shop Name', q_en: "What is your registered business or shop name?", q_hi: "आपकी पंजीकृत दुकान या व्यवसाय का नाम क्या है?", icon: '🏠' },
+            { id: 'mobile_number', label: 'Mobile Number', q_en: "Please provide your 10-digit mobile number.", q_hi: "अपना 10 अंकों का मोबाइल नंबर बताएं।", icon: '📱' },
+            { id: 'email', label: 'Email Address', q_en: "What is your official email address?", q_hi: "आपका आधिकारिक ईमेल पता क्या है?", icon: '📧' },
+            { id: 'address', label: 'Business Address', q_en: "Please speak out your full business address.", q_hi: "कृपया अपने व्यवसाय का पूरा पता बताएं।", icon: '📍' },
+            { id: 'pincode', label: 'Area Pincode', q_en: "What is your 6-digit area pincode?", q_hi: "आपका 6 अंकों का एरिया पिनकोड क्या है?", icon: '🔢' }
         ];
 
         let currentStep = 0;
         let formData = {};
         let isActive = false;
         let recognition = null;
-        let currentLang = 'en-IN';
+        let currentLang = 'hi-IN'; // Default to Hindi for better Indian context
 
-        // --- UI INITIALIZATION ---
+        // --- VOICE ENGINE PRO ---
+        function speak(text, callback) {
+            const synth = window.speechSynthesis;
+
+            // Wait for voices to be loaded (crucial for some browsers)
+            const getNaturalVoice = () => {
+                const voices = synth.getVoices();
+                // Priority: Google Hindi -> Microsoft Hemant -> Any hi-IN -> Any Female
+                return voices.find(v => v.name.includes('Google हिन्दी')) ||
+                    voices.find(v => v.name.includes('Microsoft Hemant') || v.name.includes('Microsoft Kalpana')) ||
+                    voices.find(v => v.lang.includes('hi-IN')) ||
+                    voices.find(v => v.name.includes('Female')) ||
+                    voices[0];
+            };
+
+            const utter = new SpeechSynthesisUtterance(text);
+            const voice = getNaturalVoice();
+
+            if (voice) {
+                utter.voice = voice;
+                utter.lang = voice.lang;
+            }
+
+            utter.rate = 0.9; // Slightly slower for clarity
+            utter.pitch = 1.0;
+
+            utter.onend = () => { if (callback) callback(); };
+
+            // Bug fix: stop and restart if synthesis is stuck
+            synth.cancel();
+            setTimeout(() => synth.speak(utter), 50);
+        }
+
         function initApp() {
             const dataTable = document.getElementById('data-table');
             const stepDots = document.getElementById('step-dots');
@@ -923,7 +957,9 @@
             }
 
             const field = FIELDS[currentStep];
-            document.getElementById('ai-question').innerText = field.question;
+            const displayQuestion = currentLang === 'hi-IN' ? field.q_hi : field.q_en;
+
+            document.getElementById('ai-question').innerText = displayQuestion;
             document.getElementById('step-indicator').innerText = `Step ${currentStep + 1} of 7`;
 
             // Update table UI
@@ -935,7 +971,7 @@
                 if (i <= currentStep) d.classList.add('active');
             });
 
-            speak(field.question, () => {
+            speak(displayQuestion, () => {
                 recognition.start();
             });
         }
