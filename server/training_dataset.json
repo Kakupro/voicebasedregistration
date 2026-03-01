@@ -1,0 +1,72 @@
+[
+    {
+        "input": "Mera naam Rahul hai",
+        "output": "Rahul",
+        "field": "owner_name"
+    },
+    {
+        "input": "My name is Anita Sharma",
+        "output": "Anita Sharma",
+        "field": "owner_name"
+    },
+    {
+        "input": "9876543210 is my contact",
+        "output": "9876543210",
+        "field": "mobile_number"
+    },
+    {
+        "input": "8877665544",
+        "output": "8877665544",
+        "field": "mobile_number"
+    },
+    {
+        "input": "Shop name is Gupta Kirana Store",
+        "output": "Gupta Kirana Store",
+        "field": "shop_name"
+    },
+    {
+        "input": "It is Rajesh Electronics",
+        "output": "Rajesh Electronics",
+        "field": "shop_name"
+    },
+    {
+        "input": "201301 is the pin",
+        "output": "201301",
+        "field": "pincode"
+    },
+    {
+        "input": "Pincode is 110001",
+        "output": "110001",
+        "field": "pincode"
+    },
+    {
+        "input": "Main road, Sector 15 Noida",
+        "output": "Main Road, Sector 15, Noida",
+        "field": "address"
+    },
+    {
+        "input": "Gali no 4, Model Town, Delhi",
+        "output": "Gali no 4, Model Town, Delhi",
+        "field": "address"
+    },
+    {
+        "input": "support@google.com",
+        "output": "support@google.com",
+        "field": "email"
+    },
+    {
+        "input": "Haan hindi mein",
+        "output": "hindi",
+        "field": "preferred_language"
+    },
+    {
+        "input": "English please",
+        "output": "english",
+        "field": "preferred_language"
+    },
+    {
+        "input": "Hinglish chalega",
+        "output": "hinglish",
+        "field": "preferred_language"
+    }
+]
